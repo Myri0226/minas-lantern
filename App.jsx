@@ -65,37 +65,16 @@ export default function App() {
   const t = CONTENT[lang] || CONTENT.en;
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "radial-gradient(circle at top, #fff9ec 0%, #f7ebd9 55%, #edd9be 100%)",
-        color: "#2b2118",
-        fontFamily: "'Georgia', 'Trebuchet MS', serif",
-        padding: "24px 18px",
-        boxSizing: "border-box",
-      }}
-    >
+    <div style={{ minHeight: "100vh", background: "radial-gradient(circle at top, #fff9ec 0%, #f7ebd9 55%, #edd9be 100%)", color: "#2b2118", fontFamily: "Georgia, serif", padding: "24px 18px", boxSizing: "border-box" }}>
       <div style={{ maxWidth: 980, margin: "0 auto" }}>
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 22 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ fontSize: 28 }}>🏮</span>
-            <strong style={{ fontSize: 20, letterSpacing: 0.4, color: "#9e2a2b" }}>{t.title}</strong>
+            <strong style={{ fontSize: 20, color: "#9e2a2b" }}>{t.title}</strong>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {[["en", "EN"], ["ro", "RO"], ["ko", "KO"], ["tr", "TR"]].map(([code, label]) => (
-              <button
-                key={code}
-                onClick={() => setLang(code)}
-                style={{
-                  background: lang === code ? "#d62828" : "#fff8ee",
-                  color: lang === code ? "#fff" : "#5c4033",
-                  border: "1px solid #d4a373",
-                  borderRadius: 999,
-                  padding: "6px 14px",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                }}
-              >
+              <button key={code} onClick={() => setLang(code)} style={{ background: lang === code ? "#d62828" : "#fff8ee", color: lang === code ? "#fff" : "#5c4033", border: "1px solid #d4a373", borderRadius: 999, padding: "6px 14px", fontWeight: "bold", cursor: "pointer" }}>
                 {label}
               </button>
             ))}
@@ -104,80 +83,19 @@ export default function App() {
 
         {!activeRoom ? (
           <main>
-            <section
-              style={{
-                background: "#fffdf9",
-                border: "2px solid #e6ccb2",
-                borderRadius: 28,
-                padding: "28px 24px",
-                boxShadow: "0 14px 36px rgba(92, 64, 51, 0.10)",
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-                gap: 28,
-                alignItems: "center",
-                marginBottom: 28,
-              }}
-            >
+            <section style={{ background: "#fffdf9", border: "2px solid #e6ccb2", borderRadius: 28, padding: "28px 24px", boxShadow: "0 14px 36px rgba(92, 64, 51, 0.10)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 28, alignItems: "center", marginBottom: 28 }}>
               <div style={{ textAlign: "center" }}>
-                <div
-                  style={{
-                    display: "inline-block",
-                    padding: 10,
-                    background: "linear-gradient(145deg, #ffd166, #f4a261)",
-                    borderRadius: 24,
-                    boxShadow: "0 10px 25px rgba(244, 162, 97, 0.35)",
-                  }}
-                >
-                  <img
-                    src="/cover-mina.png"
-                    alt="Mina's Lantern Cover"
-                    style={{
-                      width: "100%",
-                      maxWidth: 320,
-                      borderRadius: 18,
-                      display: "block",
-                      objectFit: "cover",
-                    }}
-                  />
+                <div style={{ display: "inline-block", padding: 10, background: "linear-gradient(145deg, #ffd166, #f4a261)", borderRadius: 24, boxShadow: "0 10px 25px rgba(244, 162, 97, 0.35)" }}>
+                  <img src="/cover-mina.png" alt="Mina's Lantern Cover" style={{ width: "100%", maxWidth: 320, borderRadius: 18, display: "block", objectFit: "cover" }} />
                 </div>
               </div>
-
               <div>
-                <span
-                  style={{
-                    display: "inline-block",
-                    background: "#fff3cd",
-                    color: "#9e2a2b",
-                    border: "1px solid #f4a261",
-                    borderRadius: 999,
-                    padding: "6px 14px",
-                    fontSize: 13,
-                    fontWeight: "bold",
-                    marginBottom: 14,
-                  }}
-                >
+                <span style={{ display: "inline-block", background: "#fff3cd", color: "#9e2a2b", border: "1px solid #f4a261", borderRadius: 999, padding: "6px 14px", fontSize: 13, fontWeight: "bold", marginBottom: 14 }}>
                   {t.badge}
                 </span>
-                <h1 style={{ fontSize: 38, margin: "0 0 12px", color: "#7f1d1d", lineHeight: 1.15 }}>
-                  {t.title}
-                </h1>
-                <p style={{ fontSize: 17, lineHeight: 1.65, color: "#4a3728", margin: "0 0 22px" }}>
-                  {t.subtitle}
-                </p>
-                <button
-                  onClick={() => setActiveRoom(t.rooms[0])}
-                  style={{
-                    background: "linear-gradient(135deg, #d62828, #f77f00)",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 999,
-                    padding: "14px 28px",
-                    fontSize: 16,
-                    fontWeight: "bold",
-                    cursor: "pointer",
-                    boxShadow: "0 8px 20px rgba(214, 40, 40, 0.28)",
-                  }}
-                >
+                <h1 style={{ fontSize: 38, margin: "0 0 12px", color: "#7f1d1d", lineHeight: 1.15 }}>{t.title}</h1>
+                <p style={{ fontSize: 17, lineHeight: 1.65, color: "#4a3728", margin: "0 0 22px" }}>{t.subtitle}</p>
+                <button onClick={() => setActiveRoom(t.rooms[0])} style={{ background: "linear-gradient(135deg, #d62828, #f77f00)", color: "#fff", border: "none", borderRadius: 999, padding: "14px 28px", fontSize: 16, fontWeight: "bold", cursor: "pointer", boxShadow: "0 8px 20px rgba(214, 40, 40, 0.28)" }}>
                   {t.enterBtn}
                 </button>
               </div>
@@ -185,51 +103,32 @@ export default function App() {
 
             <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(215px, 1fr))", gap: 16 }}>
               {t.rooms.map((room) => (
-                <div
-                  key={room.id}
-                  onClick={() => setActiveRoom(room)}
-                  style={{
-                    background: room.color,
-                    border: `2px solid ${room.border}`,
-                    borderRadius: 22,
-                    padding: 20,
-                    cursor: "pointer",
-                    boxShadow: "0 6px 16px rgba(0,0,0,0.05)",
-                  }}
-                >
+                <div key={room.id} onClick={() => setActiveRoom(room)} style={{ background: room.color, border: `2px solid ${room.border}`, borderRadius: 22, padding: 20, cursor: "pointer", boxShadow: "0 6px 16px rgba(0,0,0,0.05)" }}>
                   <div style={{ fontSize: 34, marginBottom: 8 }}>{room.icon}</div>
-                  
-<h3 style={{ margin: "0 0 6px", color: "#2b2118", fontSize: 19 }}>{room.title}
-{room.desc}
-))}
+                  <h3 style={{ margin: "0 0 6px", color: "#2b2118", fontSize: 19 }}>{room.title}</h3>
+                  <p style={{ margin: 0, fontSize: 14, color: "#4a3728", lineHeight: 1.5 }}>{room.desc}</p>
+                </div>
+              ))}
+            </section>
+          </main>
+        ) : (
+          <section style={{ background: "#fffdf9", border: `2px solid ${activeRoom.border}`, borderRadius: 26, padding: 28, boxShadow: "0 12px 30px rgba(92, 64, 51, 0.08)" }}>
+            <button onClick={() => setActiveRoom(null)} style={{ background: "#f7ebd9", color: "#5c4033", border: "1px solid #d4a373", borderRadius: 999, padding: "8px 16px", fontWeight: "bold", cursor: "pointer", marginBottom: 18 }}>
+              {t.backBtn}
+            </button>
+            <div style={{ fontSize: 44, marginBottom: 10 }}>{activeRoom.icon}</div>
+            <h2 style={{ margin: "0 0 10px", color: "#7f1d1d", fontSize: 28 }}>{activeRoom.title}</h2>
+            <p style={{ fontSize: 16, color: "#4a3728", marginBottom: 20 }}>{activeRoom.desc}</p>
+            <div style={{ background: activeRoom.color, borderRadius: 18, padding: 20, border: `1px dashed ${activeRoom.border}` }}>
+              🏮 Room ready — next session we fill <strong>{activeRoom.title}</strong> with interactive games, songs, dance prompts, and stories!
+            </div>
+          </section>
+        )}
 
-) : (
-<button
-onClick={() => setActiveRoom(null)}
-style={{
-background: "#f7ebd9",
-color: "#5c4033",
-border: "1px solid #d4a373",
-borderRadius: 999,
-padding: "8px 16px",
-fontWeight: "bold",
-cursor: "pointer",
-marginBottom: 18,
-}}
->
-{t.backBtn}
-
-<div style={{ fontSize: 44, marginBottom: 10 }}>{activeRoom.icon}
-<h2 style={{ margin: "0 0 10px", color: "#7f1d1d", fontSize: 28 }}>{activeRoom.title}
-{activeRoom.desc}
-<div style={{ background: activeRoom.color, borderRadius: 18, padding: 20, border: 1px dashed ${activeRoom.border} }}>
-🏮 Room ready — next session we fill {activeRoom.title} with interactive games, songs, dance prompts, and stories!
-
-)}
-<footer style={{ textAlign: "center", marginTop: 32, fontSize: 13, color: "#7f634d" }}>
-{t.footer}
-
-
-
-);
+        <footer style={{ textAlign: "center", marginTop: 32, fontSize: 13, color: "#7f634d" }}>
+          {t.footer}
+        </footer>
+      </div>
+    </div>
+  );
 }
