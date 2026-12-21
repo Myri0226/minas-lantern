@@ -198,7 +198,7 @@ export default function App() {
                   }}
                 >
                   <div style={{ fontSize: 34, marginBottom: 8 }}>{room.icon}</div>
-Use code with caution.
+                  
 <h3 style={{ margin: "0 0 6px", color: "#2b2118", fontSize: 19 }}>{room.title}
 {room.desc}
 ))}
