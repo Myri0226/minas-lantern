@@ -86,7 +86,7 @@ export default function App() {
             <section style={{ background: "#fffdf9", border: "2px solid #e6ccb2", borderRadius: 28, padding: "28px 24px", boxShadow: "0 14px 36px rgba(92, 64, 51, 0.10)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 28, alignItems: "center", marginBottom: 28 }}>
               <div style={{ textAlign: "center" }}>
                 <div style={{ display: "inline-block", padding: 10, background: "linear-gradient(145deg, #ffd166, #f4a261)", borderRadius: 24, boxShadow: "0 10px 25px rgba(244, 162, 97, 0.35)" }}>
-                  <img src="/cover-mina.png" alt="Mina's Lantern Cover" style={{ width: "100%", maxWidth: 320, borderRadius: 18, display: "block", objectFit: "cover" }} />
+                  <img src="/mina.png" alt="Mina's Lantern Cover" style={{ width: "100%", maxWidth: 320, borderRadius: 18, display: "block", objectFit: "cover" }} />
                 </div>
               </div>
               <div>
