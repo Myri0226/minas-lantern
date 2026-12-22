@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 
+const h = React.createElement;
+
 const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_KEY = "sb_publishable_4vKhrEabQgAuINc3V5_L7w_hNtYDBj4";
 
@@ -258,23 +260,59 @@ export default function App() {
     } catch {}
   }
 
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "radial-gradient(circle at top, #241942 0%, #120c24 55%, #090614 100%)",
-        color: "#fff7e6",
-        fontFamily: "system-ui, -apple-system, sans-serif",
+  const navItems = [
+    { id: "home", label: t.home },
+    { id: "world", label: t.world },
+    { id: "piano", label: t.piano },
+    { id: "stage", label: t.stage },
+    { id: "stories", label: t.stories },
+  ];
 
+const homeCards = [
+{ id: "world", icon: "🌍", title: t.world, desc: "EN · RO · KO · TR words & animals with voice", accent: "#48dbfb" },
+{ id: "piano", icon: "🎹", title: t.piano, desc: "Rainbow 8-note musical piano & guided songs", accent: "#ff9ff3" },
+{ id: "stage", icon: "🎭", title: t.stage, desc: "Ice Queen, Little Witch & Lantern Fairy play", accent: "#feca57" },
+{ id: "stories", icon: "📖", title: t.stories, desc: "Bedtime stories & fairy tales in the lantern", accent: "#1dd1a1" },
+];
+return h(
+"div",
+{
+style: {
+minHeight: "100vh",
+background: "radial-gradient(circle at top, #241942 0%, #120c24 55%, #090614 100%)",
+color: "#fff7e6",
+fontFamily: "system-ui, -apple-system, sans-serif",
 padding: "18px 14px 48px",
-}}
->
-<div style={{ maxWidth: 880, margin: "0 auto" }}>
-<h1 style={{ margin: 0, fontSize: 26, color: "#ffd875" }}>🏮 Mina’s Lantern
-{t.subtitle}
-<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-<span
-style={{
+},
+},
+h(
+"div",
+{ style: { maxWidth: 880, margin: "0 auto" } },
+h(
+"div",
+{
+style: {
+display: "flex",
+justifyContent: "space-between",
+alignItems: "center",
+flexWrap: "wrap",
+gap: 12,
+marginBottom: 16,
+},
+},
+h(
+"div",
+null,
+h("h1", { style: { margin: 0, fontSize: 26, color: "#ffd875" } }, "🏮 Mina’s Lantern"),
+h("p", { style: { margin: "4px 0 0", fontSize: 13, color: "#d8c8f0" } }, t.subtitle)
+),
+h(
+"div",
+{ style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },
+h(
+"span",
+{
+style: {
 background: "rgba(255,216,117,0.18)",
 border: "1px solid #ffd875",
 borderRadius: 999,
@@ -282,15 +320,17 @@ padding: "5px 12px",
 fontSize: 13,
 fontWeight: "bold",
 color: "#ffd875",
-}}
->
-⭐ {stars} {t.stars}
-
-{LANGS.map((l) => (
-<button
-key={l.code}
-onClick={() => setLang(l.code)}
-style={{
+},
+},
+"⭐ " + stars + " " + t.stars
+),
+...LANGS.map((l) =>
+h(
+"button",
+{
+key: l.code,
+onClick: () => setLang(l.code),
+style: {
 background: lang === l.code ? "#ffd875" : "rgba(255,255,255,0.08)",
 color: lang === l.code ? "#1b1233" : "#fff7e6",
 border: "none",
@@ -299,25 +339,27 @@ padding: "6px 11px",
 fontSize: 12,
 fontWeight: "bold",
 cursor: "pointer",
-}}
->
-{l.flag} {l.label}
-
-))}
-
-<nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
-{[
-{ id: "home", label: t.home },
-{ id: "world", label: t.world },
-{ id: "piano", label: t.piano },
-{ id: "stage", label: t.stage },
-{ id: "stories", label: t.stories },
-].map((item) => (
-<button
-key={item.id}
-onClick={() => setRoom(item.id)}
-style={{
-background: room === item.id ? "linear-gradient(135deg, #ffd875, #ff9f43)" : "rgba(255,255,255,0.08)",
+},
+},
+l.flag + " " + l.label
+)
+)
+)
+),
+h(
+"div",
+{ style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 } },
+...navItems.map((item) =>
+h(
+"button",
+{
+key: item.id,
+onClick: () => setRoom(item.id),
+style: {
+background:
+room === item.id
+? "linear-gradient(135deg, #ffd875, #ff9f43)"
+: "rgba(255,255,255,0.08)",
 color: room === item.id ? "#1b1233" : "#fff7e6",
 border: "1px solid rgba(255,216,117,0.25)",
 borderRadius: 16,
@@ -325,87 +367,126 @@ padding: "10px 16px",
 fontSize: 14,
 fontWeight: "bold",
 cursor: "pointer",
-}}
->
-{item.label}
-
-))}
-{room === "home" && (
-
-<div style={{ textAlign: "center", marginBottom: 18 }}>
-<img
-src="/mina.png"
-alt="Mina's Lantern"
-onError={(e) => { e.currentTarget.style.display = "none"; }}
-style={{ maxWidth: 260, width: "100%", borderRadius: 24, border: "2px solid rgba(255,216,117,0.4)" }}
-/>
-
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-{[
-{ id: "world", icon: "🌍", title: t.world, desc: "EN · RO · KO · TR words & animals with voice", accent: "#48dbfb" },
-{ id: "piano", icon: "🎹", title: t.piano, desc: "Rainbow 8-note musical piano & guided songs", accent: "#ff9ff3" },
-{ id: "stage", icon: "🎭", title: t.stage, desc: "Ice Queen, Little Witch & Lantern Fairy play", accent: "#feca57" },
-{ id: "stories", icon: "📖", title: t.stories, desc: "Bedtime stories & fairy tales in the lantern", accent: "#1dd1a1" },
-].map((card) => (
-<div
-key={card.id}
-onClick={() => setRoom(card.id)}
-style={{
+},
+},
+item.label
+)
+)
+),
+room === "home" &&
+h(
+"div",
+null,
+h(
+"div",
+{ style: { textAlign: "center", marginBottom: 18 } },
+h("img", {
+src: "/mina.png",
+alt: "Mina's Lantern",
+onError: (e) => {
+e.currentTarget.style.display = "none";
+},
+style: {
+maxWidth: 260,
+width: "100%",
+borderRadius: 24,
+border: "2px solid rgba(255,216,117,0.4)",
+},
+})
+),
+h(
+"div",
+{
+style: {
+display: "grid",
+gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+gap: 16,
+},
+},
+...homeCards.map((card) =>
+h(
+"div",
+{
+key: card.id,
+onClick: () => setRoom(card.id),
+style: {
 background: "rgba(255,255,255,0.07)",
 border: "1px solid " + card.accent + "55",
 borderRadius: 22,
 padding: 20,
 cursor: "pointer",
-}}
->
-<div style={{ fontSize: 40, marginBottom: 8 }}>{card.icon}
-<h3 style={{ margin: "0 0 6px", color: card.accent, fontSize: 18 }}>{card.title}
-{card.desc}
-))}
-
-
-)}
-{room === "world" && (
-{t.tapSpeak}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14 }}>
-{WONDER_CARDS.map((c, idx) => (
-<div
-key={idx}
-onClick={() => {
+},
+},
+h("div", { style: { fontSize: 40, marginBottom: 8 } }, card.icon),
+h("h3", { style: { margin: "0 0 6px", color: card.accent, fontSize: 18 } }, card.title),
+h("p", { style: { margin: 0, fontSize: 13, color: "#e6dcfa" } }, card.desc)
+)
+)
+)
+),
+room === "world" &&
+h(
+"div",
+null,
+h("p", { style: { color: "#ffd875", fontWeight: "bold", marginBottom: 14 } }, t.tapSpeak),
+h(
+"div",
+{
+style: {
+display: "grid",
+gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+gap: 14,
+},
+},
+...WONDER_CARDS.map((c, idx) =>
+h(
+"div",
+{
+key: idx,
+onClick: () => {
 setActiveCard(idx);
 setStars((s) => s + 1);
 const speechCode = LANGS.find((l) => l.code === lang)?.speech || "en-GB";
 speakText(c[lang], speechCode);
-}}
-style={{
+},
+style: {
 background: activeCard === idx ? "rgba(255,216,117,0.2)" : "rgba(255,255,255,0.07)",
 border: "2px solid " + c.color,
 borderRadius: 20,
 padding: 16,
 cursor: "pointer",
 textAlign: "center",
-}}
->
-<div style={{ fontSize: 44 }}>{c.emoji}
-<div style={{ fontSize: 17, fontWeight: "bold", color: c.color, margin: "8px 0" }}>{c[lang]}
-<div style={{ fontSize: 12, color: "#d8c8f0", display: "grid", gap: 3 }}>
-🇬🇧 {c.en}
-🇷🇴 {c.ro}
-🇰🇷 {c.ko}
-🇹🇷 {c.tr}
-
-
-))}
-
-)}
-{room === "piano" && (
-{t.pianoHint}
-<div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-{SONGS.map((s, idx) => (
-<button
-key={idx}
-onClick={() => setSelectedSong(s)}
-style={{
+},
+},
+h("div", { style: { fontSize: 44 } }, c.emoji),
+h("div", { style: { fontSize: 17, fontWeight: "bold", color: c.color, margin: "8px 0" } }, c[lang]),
+h(
+"div",
+{ style: { fontSize: 12, color: "#d8c8f0", display: "grid", gap: 3 } },
+h("span", null, "🇬🇧 " + c.en),
+h("span", null, "🇷🇴 " + c.ro),
+h("span", null, "🇰🇷 " + c.ko),
+h("span", null, "🇹🇷 " + c.tr)
+)
+)
+)
+)
+),
+room === "piano" &&
+h(
+"div",
+null,
+h("p", { style: { color: "#ffd875", fontWeight: "bold", marginBottom: 10 } }, t.pianoHint),
+h(
+"div",
+{ style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 } },
+...SONGS.map((s, idx) =>
+h(
+"button",
+{
+key: idx,
+onClick: () => setSelectedSong(s),
+style: {
 background: selectedSong.title === s.title ? "#ffd875" : "rgba(255,255,255,0.1)",
 color: selectedSong.title === s.title ? "#1b1233" : "#fff",
 border: "none",
@@ -413,21 +494,36 @@ borderRadius: 12,
 padding: "6px 12px",
 fontWeight: "bold",
 cursor: "pointer",
-}}
->
-{s.title}
-
-))}
-
-<div style={{ background: "rgba(0,0,0,0.28)", borderRadius: 14, padding: "10px 14px", marginBottom: 18, fontSize: 14, color: "#ffeaa7" }}>
-{selectedSong.title}: {selectedSong.seq.join(" · ")}
-
-<div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 8 }}>
-{NOTES.map((n) => (
-<button
-key={n.note}
-onClick={() => playNote(n)}
-style={{
+},
+},
+s.title
+)
+)
+),
+h(
+"div",
+{
+style: {
+background: "rgba(0,0,0,0.28)",
+borderRadius: 14,
+padding: "10px 14px",
+marginBottom: 18,
+fontSize: 14,
+color: "#ffeaa7",
+},
+},
+selectedSong.title + ": " + selectedSong.seq.join(" · ")
+),
+h(
+"div",
+{ style: { display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 8 } },
+...NOTES.map((n) =>
+h(
+"button",
+{
+key: n.note,
+onClick: () => playNote(n),
+style: {
 height: 150,
 background: n.color,
 border: activeNote === n.note ? "4px solid #fff" : "none",
@@ -441,26 +537,33 @@ flexDirection: "column",
 justifyContent: "flex-end",
 alignItems: "center",
 paddingBottom: 14,
-}}
->
-{n.note}
-
-))}
-
-)}
-{room === "stage" && (
-{t.stageHint}
-<div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
-{ROLES.map((r, idx) => (
-<button
-key={idx}
-onClick={() => {
+},
+},
+n.note
+)
+)
+)
+),
+room === "stage" &&
+h(
+"div",
+null,
+h("p", { style: { color: "#ffd875", fontWeight: "bold", marginBottom: 12 } }, t.stageHint),
+h(
+"div",
+{ style: { display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 } },
+...ROLES.map((r, idx) =>
+h(
+"button",
+{
+key: idx,
+onClick: () => {
 setActiveRole(r);
 setStars((s) => s + 2);
 const speechCode = LANGS.find((l) => l.code === lang)?.speech || "en-GB";
 speakText(r.line[lang], speechCode);
-}}
-style={{
+},
+style: {
 background: "rgba(255,255,255,0.1)",
 color: "#fff",
 border: "1px solid #ffd875",
@@ -469,21 +572,37 @@ padding: "10px 16px",
 fontSize: 15,
 fontWeight: "bold",
 cursor: "pointer",
-}}
->
-{r.icon} {r.title[lang]}
-
-))}
-
-<div style={{ background: activeRole.bg, borderRadius: 24, padding: 28, textAlign: "center", border: "2px solid rgba(255,255,255,0.35)" }}>
-<div style={{ fontSize: 64, marginBottom: 10 }}>{activeRole.icon}
-<h2 style={{ margin: "0 0 10px", fontSize: 24 }}>{activeRole.title[lang]}
-{activeRole.line[lang]}
-)}
-{room === "stories" && (
-<form
-onSubmit={handleSaveStory}
-style={{
+},
+},
+r.icon + " " + r.title[lang]
+)
+)
+),
+h(
+"div",
+{
+style: {
+background: activeRole.bg,
+borderRadius: 24,
+padding: 28,
+textAlign: "center",
+border: "2px solid rgba(255,255,255,0.35)",
+},
+},
+h("div", { style: { fontSize: 64, marginBottom: 10 } }, activeRole.icon),
+h("h2", { style: { margin: "0 0 10px", fontSize: 24 } }, activeRole.title[lang]),
+h("p", { style: { margin: 0, fontSize: 17, maxWidth: 520, display: "inline-block" } }, activeRole.line[lang])
+)
+),
+room === "stories" &&
+h(
+"div",
+null,
+h(
+"form",
+{
+onSubmit: handleSaveStory,
+style: {
 background: "rgba(255,255,255,0.07)",
 borderRadius: 20,
 padding: 18,
@@ -491,48 +610,109 @@ border: "1px solid rgba(255,216,117,0.3)",
 display: "grid",
 gap: 10,
 marginBottom: 20,
-}}
->
-<input
-value={newTitle}
-onChange={(e) => setNewTitle(e.target.value)}
-placeholder={t.storyTitle}
-style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(0,0,0,0.3)", color: "#fff", fontSize: 14 }}
-/>
-<textarea
-rows={3}
-value={newText}
-onChange={(e) => setNewText(e.target.value)}
-placeholder={t.storyBody}
-style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(0,0,0,0.3)", color: "#fff", fontSize: 14 }}
-/>
-<button
-type="submit"
-disabled={saving}
-style={{ background: "linear-gradient(135deg, #ffd875, #ff9f43)", color: "#1b1233", border: "none", borderRadius: 14, padding: "10px 18px", fontWeight: "bold", fontSize: 14, cursor: "pointer", justifySelf: "start" }}
->
-{saving ? "..." : t.saveStory}
-
-<h3 style={{ color: "#ffd875", marginBottom: 12 }}>{t.savedStories}
-<div style={{ display: "grid", gap: 12 }}>
-{stories.map((st, idx) => (
-<div key={st.id || idx} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,216,117,0.2)", borderRadius: 18, padding: 16 }}>
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
-<strong style={{ color: "#ffd875", fontSize: 16 }}>📖 {st.title}
-<button
-onClick={() => {
+},
+},
+h("input", {
+value: newTitle,
+onChange: (e) => setNewTitle(e.target.value),
+placeholder: t.storyTitle,
+style: {
+padding: "10px 14px",
+borderRadius: 12,
+border: "1px solid rgba(255,255,255,0.2)",
+background: "rgba(0,0,0,0.3)",
+color: "#fff",
+fontSize: 14,
+},
+}),
+h("textarea", {
+rows: 3,
+value: newText,
+onChange: (e) => setNewText(e.target.value),
+placeholder: t.storyBody,
+style: {
+padding: "10px 14px",
+borderRadius: 12,
+border: "1px solid rgba(255,255,255,0.2)",
+background: "rgba(0,0,0,0.3)",
+color: "#fff",
+fontSize: 14,
+},
+}),
+h(
+"button",
+{
+type: "submit",
+disabled: saving,
+style: {
+background: "linear-gradient(135deg, #ffd875, #ff9f43)",
+color: "#1b1233",
+border: "none",
+borderRadius: 14,
+padding: "10px 18px",
+fontWeight: "bold",
+fontSize: 14,
+cursor: "pointer",
+justifySelf: "start",
+},
+},
+saving ? "..." : t.saveStory
+)
+),
+h("h3", { style: { color: "#ffd875", marginBottom: 12 } }, t.savedStories),
+h(
+"div",
+{ style: { display: "grid", gap: 12 } },
+...stories.map((st, idx) =>
+h(
+"div",
+{
+key: st.id || idx,
+style: {
+background: "rgba(255,255,255,0.06)",
+border: "1px solid rgba(255,216,117,0.2)",
+borderRadius: 18,
+padding: 16,
+},
+},
+h(
+"div",
+{
+style: {
+display: "flex",
+justifyContent: "space-between",
+alignItems: "center",
+gap: 8,
+marginBottom: 8,
+},
+},
+h("strong", { style: { color: "#ffd875", fontSize: 16 } }, "📖 " + st.title),
+h(
+"button",
+{
+onClick: () => {
 const speechCode = LANGS.find((l) => l.code === (st.lang || lang))?.speech || "en-GB";
 speakText(st.story_text, speechCode);
-}}
-style={{ background: "rgba(255,255,255,0.12)", color: "#fff", border: "none", borderRadius: 10, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}
->
-🔊 Listen
-
-{st.story_text}
-))}
-
-)}
-
-);
+},
+style: {
+background: "rgba(255,255,255,0.12)",
+color: "#fff",
+border: "none",
+borderRadius: 10,
+padding: "4px 10px",
+fontSize: 12,
+cursor: "pointer",
+},
+},
+"🔊 Listen"
+)
+),
+h("p", { style: { margin: 0, fontSize: 14, lineHeight: 1.5, color: "#efe6ff" } }, st.story_text)
+)
+)
+)
+)
+)
+):
 }
-  
+}
