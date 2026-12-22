@@ -1,134 +1,616 @@
-import { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
-const CONTENT = {
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "sb_publishable_4vKhrEabQgAuINc3V5_L7w_hNtYDBj4";
+
+const headers = {
+  apikey: SUPABASE_KEY,
+  Authorization: `Bearer ${SUPABASE_KEY}`,
+  "Content-Type": "application/json",
+  Prefer: "return=representation",
+};
+
+const LANGS = [
+  { code: "en", label: "English", flag: "🇬🇧", speech: "en-GB" },
+  { code: "ro", label: "Română", flag: "🇷🇴", speech: "ro-RO" },
+  { code: "ko", label: "한국어", flag: "🇰🇷", speech: "ko-KR" },
+  { code: "tr", label: "Türkçe", flag: "🇹🇷", speech: "tr-TR" },
+];
+
+const UI = {
   en: {
-    badge: "✨ Follow the Light to Learn, Sing, Dance & Play",
-    title: "Mina's Lantern",
-    subtitle: "Hold up the golden lantern and step into four bright rooms made for curious kids and their friends to explore, sing, dance, draw, and share stories.",
-    enterBtn: "🏮 Open Mina's Lantern",
-    backBtn: "← Back to Lantern Cover",
-    footer: "© 2026 Edelweiss · Myri — Mina's Lantern™. Made with warmth, light & imagination.",
-    rooms: [
-      { id: "wonder", icon: "🌍", title: "Mina's Wonder World", desc: "Learn new words, colors, animals, and playful facts through discovery and games.", color: "#fff3cd", border: "#f4a261" },
-      { id: "playsing", icon: "🎵", title: "Mina's Play & Sing", desc: "Happy songs, sing-along rhymes, and musical rhythms to learn and communicate together.", color: "#e0fbfc", border: "#457b9d" },
-      { id: "stage", icon: "💃", title: "Mina's Little Stage", desc: "A joyful stage for dancing, acting out stories, and putting on shows with best friends.", color: "#fde2e4", border: "#e76f51" },
-      { id: "corner", icon: "🪄", title: "Mina's Magic Corner", desc: "A cozy secret corner for bedtime stories, drawing, and gentle riddles.", color: "#e2ece9", border: "#2a9d8f" },
-    ],
+    subtitle: "A magical lantern world of stories, songs & wonder",
+    home: "🏮 Lantern Home",
+    world: "🌍 Wonder World",
+    piano: "🎹 Play & Sing",
+    stage: "🎭 Little Stage",
+    stories: "📖 Storybooks",
+    stars: "Magic Stars",
+    tapSpeak: "Tap any card to hear & learn in 4 languages!",
+    pianoHint: "Tap the rainbow keys to play music, or follow a song:",
+    stageHint: "Pick a magical role and light up the stage!",
+    storyTitle: "Story title...",
+    storyBody: "Write a short bedtime story or fairy tale for the lantern...",
+    saveStory: "✨ Save Story to Lantern",
+    savedStories: "Stories Glowing Inside the Lantern",
   },
   ro: {
-    badge: "✨ Urmează lumina ca să înveți, să cânți, să dansezi și să te joci",
-    title: "Felinarul Minei · Mina's Lantern",
-    subtitle: "Ridică felinarul auriu și pășește în patru camere luminoase create pentru copii curioși și prietenii lor — unde descoperim, cântăm, dansăm și spunem povești.",
-    enterBtn: "🏮 Deschide Felinarul Minei",
-    backBtn: "← Înapoi la Copertă",
-    footer: "© 2026 Edelweiss · Myri — Mina's Lantern™. Creat cu drag, lumină și imaginație.",
-    rooms: [
-      { id: "wonder", icon: "🌍", title: "Lumea Minunilor Minei", desc: "Învață cuvinte noi, culori, animale și curiozități jucăușe prin descoperire.", color: "#fff3cd", border: "#f4a261" },
-      { id: "playsing", icon: "🎵", title: "Joacă și Cântec cu Mina", desc: "Cântecele vesele, rime și ritmuri muzicale de cântat și comunicat împreună.", color: "#e0fbfc", border: "#457b9d" },
-      { id: "stage", icon: "💃", title: "Mica Scenă a Minei", desc: "O scenă plină de bucurie pentru dansat, jucat roluri și spectacole cu prietenii.", color: "#fde2e4", border: "#e76f51" },
-      { id: "corner", icon: "🪄", title: "Colțul Magic al Minei", desc: "Un colț cald și secret pentru povești de seară, desen și ghicitori blânde.", color: "#e2ece9", border: "#2a9d8f" },
-    ],
+    subtitle: "O lume magică cu felinar, povești, cântece și minuni",
+    home: "🏮 Acasă la Felinar",
+    world: "🌍 Lumea Minunilor",
+    piano: "🎹 Cântă la Pian",
+    stage: "🎭 Mica Scenă",
+    stories: "📖 Cărți de Povești",
+    stars: "Stele Magice",
+    tapSpeak: "Apasă pe orice cartonaș ca să îl auzi în 4 limbi!",
+    pianoHint: "Apasă pe clapele curcubeu sau urmează un cântecel:",
+    stageHint: "Alege un rol de poveste și aprinde scena!",
+    storyTitle: "Titlul poveștii...",
+    storyBody: "Scrie o mică poveste de seară pentru felinar...",
+    saveStory: "✨ Salvează Povestea în Felinar",
+    savedStories: "Povești care Luminează în Felinar",
   },
   ko: {
-    badge: "✨ 빛을 따라 배우고, 노래하고, 춤추고, 놀아요",
-    title: "미나의 등불 · Mina's Lantern",
-    subtitle: "황금빛 등불을 들고 호기심 많은 아이들과 친구들을 위한 네 개의 반짝이는 방으로 들어가 보세요.",
-    enterBtn: "🏮 미나의 등불 열기",
-    backBtn: "← 표지로 돌아가기",
-    footer: "© 2026 Edelweiss · Myri — Mina's Lantern™.",
-    rooms: [
-      { id: "wonder", icon: "🌍", title: "미나의 원더 월드", desc: "놀이와 탐험을 통해 새로운 단어, 색깔, 동물을 배워요.", color: "#fff3cd", border: "#f4a261" },
-      { id: "playsing", icon: "🎵", title: "미나의 놀이와 노래", desc: "즐거운 동요와 리듬을 따라 부르며 함께 이야기해요.", color: "#e0fbfc", border: "#457b9d" },
-      { id: "stage", icon: "💃", title: "미나의 작은 무대", desc: "신나게 춤추고 동화 속 주인공이 되어 친구들과 공연해요.", color: "#fde2e4", border: "#e76f51" },
-      { id: "corner", icon: "🪄", title: "미나의 마법 코너", desc: "포근한 잠자리 동화와 그림 그리기, 재미있는 수수께끼 공간.", color: "#e2ece9", border: "#2a9d8f" },
-    ],
+    subtitle: "이야기와 노래, 마법이 빛나는 등불의 세계",
+    home: "🏮 등불 홈",
+    world: "🌍 신비한 세상",
+    piano: "🎹 피아노 놀이",
+    stage: "🎭 작은 무대",
+    stories: "📖 동화책",
+    stars: "마법의 별",
+    tapSpeak: "카드를 눌러 4개 국어로 들어보세요!",
+    pianoHint: "무지개 건반을 눌러 연주해 보세요:",
+    stageHint: "마법의 역할을 골라 무대를 밝혀보세요!",
+    storyTitle: "동화 제목...",
+    storyBody: "등불 속에 담을 따뜻한 이야기를 적어보세요...",
+    saveStory: "✨ 등불에 이야기 저장",
+    savedStories: "등불 속에서 빛나는 이야기들",
   },
   tr: {
-    badge: "✨ Öğrenmek, Şarkı Söylemek, Dans Etmek ve Oynamak İçin Işığı Takip Et",
-    title: "Mina'nın Feneri · Mina's Lantern",
-    subtitle: "Altın feneri kaldır ve meraklı çocuklar ile en iyi arkadaşları için hazırlanan dört ışıl ışıl odaya adım at.",
-    enterBtn: "🏮 Mina'nın Fenerini Aç",
-    backBtn: "← Kapağa Dön",
-    footer: "© 2026 Edelweiss · Myri — Mina's Lantern™. Sevgi, ışık ve hayal gücüyle hazırlandı.",
-    rooms: [
-      { id: "wonder", icon: "🌍", title: "Mina'nın Harikalar Dünyası", desc: "Oyunlar ve keşiflerle yeni kelimeler, renkler, hayvanlar ve eğlenceli bilgiler öğren.", color: "#fff3cd", border: "#f4a261" },
-      { id: "playsing", icon: "🎵", title: "Mina ile Oyna ve Söyle", desc: "Birlikte şarkı söylemek, ritim tutmak ve iletişim kurmak için neşeli melodiler.", color: "#e0fbfc", border: "#457b9d" },
-      { id: "stage", icon: "💃", title: "Mina'nın Küçük Sahnesi", desc: "Dans etmek, masalları canlandırmak ve arkadaşlarla gösteri yapmak için neşeli bir sahne.", color: "#fde2e4", border: "#e76f51" },
-      { id: "corner", icon: "🪄", title: "Mina'nın Sihirli Köşesi", desc: "Uyku masalları, çizim ve tatlı bilmeceler için sıcacık gizli bir köşe.", color: "#e2ece9", border: "#2a9d8f" },
-    ],
+    subtitle: "Hikayeler, şarkılar ve mucizelerle dolu büyülü fener dünyası",
+    home: "🏮 Fener Evi",
+    world: "🌍 Harikalar Dünyası",
+    piano: "🎹 Çal ve Söyle",
+    stage: "🎭 Küçük Sahne",
+    stories: "📖 Masal Kitapları",
+    stars: "Sihirli Yıldızlar",
+    tapSpeak: "4 dilde dinlemek ve öğrenmek için kartlara dokun!",
+    pianoHint: "Müzik çalmak için gökkuşağı tuşlarına dokun:",
+    stageHint: "Büyülü bir rol seç ve sahneyi aydınlat!",
+    storyTitle: "Masal başlığı...",
+    storyBody: "Fener için kısa bir uyku masalı yaz...",
+    saveStory: "✨ Masalı Fenere Kaydet",
+    savedStories: "Fenerin İçinde Parlayan Masallar",
   },
 };
 
+const WONDER_CARDS = [
+  { emoji: "🦊", en: "Little Fox", ro: "Vulpița", ko: "아기 여우", tr: "Küçük Tilki", color: "#ff9f43" },
+  { emoji: "🦉", en: "Wise Owl", ro: "Bufnița Înțeleaptă", ko: "지혜로운 부엉이", tr: "Bilge Baykuş", color: "#a29bfe" },
+  { emoji: "🦋", en: "Blue Butterfly", ro: "Fluturele Albastru", ko: "파란 나비", tr: "Mavi Kelebek", color: "#54a0ff" },
+  { emoji: "🦄", en: "Star Unicorn", ro: "Unicornul Stelar", ko: "별빛 유니콘", tr: "Yıldız Tekboynuz", color: "#ff6b81" },
+  { emoji: "🌙", en: "Silver Moon", ro: "Luna de Argint", ko: "은빛 달", tr: "Gümüş Ay", color: "#feca57" },
+  { emoji: "🌈", en: "Magic Rainbow", ro: "Curcubeul Magic", ko: "마법의 무지개", tr: "Sihirli Gökkuşağı", color: "#1dd1a1" },
+  { emoji: "🐱", en: "Sleepy Kitten", ro: "Pisicuța Somnoroasă", ko: "졸린 아기 고양이", tr: "Uykulu Kedicik", color: "#ff9ff3" },
+  { emoji: "🌸", en: "Spring Blossom", ro: "Floare de Primăvară", ko: "봄꽃", tr: "Bahar Çiçeği", color: "#f368e0" },
+];
+
+const NOTES = [
+  { note: "Do", freq: 261.63, color: "#ff6b6b" },
+  { note: "Re", freq: 293.66, color: "#ff9f43" },
+  { note: "Mi", freq: 329.63, color: "#feca57" },
+  { note: "Fa", freq: 349.23, color: "#1dd1a1" },
+  { note: "Sol", freq: 392.0, color: "#48dbfb" },
+  { note: "La", freq: 440.0, color: "#54a0ff" },
+  { note: "Si", freq: 493.88, color: "#9b59b6" },
+  { note: "Do+", freq: 523.25, color: "#ff9ff3" },
+];
+
+const SONGS = [
+  { title: "⭐ Twinkle Twinkle", seq: ["Do", "Do", "Sol", "Sol", "La", "La", "Sol", "Fa", "Fa", "Mi", "Mi", "Re", "Re", "Do"] },
+  { title: "🎂 Happy Birthday", seq: ["Do", "Do", "Re", "Do", "Fa", "Mi", "Do", "Do", "Re", "Do", "Sol", "Fa"] },
+];
+
+const ROLES = [
+  {
+    icon: "❄️",
+    title: { en: "Queen of Ice", ro: "Regina Gheții", ko: "얼음 여왕", tr: "Buz Kraliçesi" },
+    line: {
+      en: "Wave your crystal wand and turn the room into sparkling snowflakes!",
+      ro: "Flutură bagheta de cristal și umple camera de fulgi strălucitori!",
+      ko: "수정 지팡이를 흔들어 방 안을 반짝이는 눈송이로 채워보세요!",
+      tr: "Kristal asanı salla ve odayı parıldayan kar taneleriyle doldur!",
+    },
+    bg: "linear-gradient(135deg, #1e3799, #4a69bd)",
+  },
+  {
+    icon: "🧙‍♀️",
+    title: { en: "Good Little Witch", ro: "Mica Vrăjitoare Bună", ko: "착한 꼬마 마녀", tr: "İyi Küçük Cadı" },
+    line: {
+      en: "Stir a pinch of starlight, pepper & giggles in your magic cauldron!",
+      ro: "Amestecă un praf de stele, piper și chicoteli în ceaunul magic!",
+      ko: "마법의 솥에 별빛 한 꼬집과 웃음소리를 넣고 저어보세요!",
+      tr: "Sihirli kazanında bir tutam yıldız ışığı, karabiber ve kıkırtı karıştır!",
+    },
+    bg: "linear-gradient(135deg, #4b2c5e, #8e44ad)",
+  },
+  {
+    icon: "🧚‍♀️",
+    title: { en: "Lantern Fairy", ro: "Zâna Felinarului", ko: "등불 요정", tr: "Fener Perisi" },
+    line: {
+      en: "Light up the golden lantern so every dream finds its way home!",
+      ro: "Aprinde felinarul auriu ca fiecare vis să își găsească drumul spre casă!",
+      ko: "황금 등불을 밝혀 모든 꿈이 집을 찾아오게 해주세요!",
+      tr: "Altın feneri yak ki her rüya evinin yolunu bulsun!",
+    },
+    bg: "linear-gradient(135deg, #b33939, #cd6133)",
+  },
+];
+
+const DEFAULT_STORIES = [
+  {
+    id: "default-1",
+    title: "The Golden Lantern of Dreams",
+    lang: "en",
+    story_text:
+      "Once upon a starry evening, a little lantern woke up on a windowsill. Whenever a child whispered a kind wish in English, Romanian, Korean, or Turkish, the lantern glowed brighter and sent a friendly firefly to guard their dreams.",
+  },
+  {
+    id: "default-2",
+    title: "Felinarul Auriu al Viselor",
+    lang: "ro",
+    story_text:
+      "A fost odată un mic felinar auriu care aduna râsete de copii și cântece de seară. De fiecare dată când cineva aprindea o stea în el, camera se umplea de lumină caldă și povești fără sfârșit.",
+  },
+];
+
 export default function App() {
   const [lang, setLang] = useState("en");
-  const [activeRoom, setActiveRoom] = useState(null);
-  const t = CONTENT[lang] || CONTENT.en;
+  const [room, setRoom] = useState("home");
+  const [stars, setStars] = useState(5);
+  const [activeCard, setActiveCard] = useState(null);
+  const [activeNote, setActiveNote] = useState("");
+  const [selectedSong, setSelectedSong] = useState(SONGS);
+  const [activeRole, setActiveRole] = useState(ROLES);
+  const [stories, setStories] = useState(DEFAULT_STORIES);
+  const [newTitle, setNewTitle] = useState("");
+  const [newText, setNewText] = useState("");
+  const [saving, setSaving] = useState(false);
+  const audioCtxRef = useRef(null);
+
+  const t = UI[lang] || UI.en;
+
+  useEffect(() => {
+    loadStories();
+  }, []);
+
+  async function loadStories() {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/lantern_stories?select=*&order=created_at.desc&limit=30`,
+        { headers }
+      );
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        setStories([...data, ...DEFAULT_STORIES]);
+      }
+    } catch {}
+  }
+
+  async function handleSaveStory(e) {
+    e.preventDefault();
+    if (!newTitle.trim() || !newText.trim()) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/lantern_stories`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          title: newTitle.trim(),
+          lang,
+          story_text: newText.trim(),
+        }),
+      });
+      const saved = await res.json();
+      if (Array.isArray(saved) && saved) {
+        setStories((prev) => [saved, ...prev]);
+      } else {
+        setStories((prev) => [
+          { id: Date.now(), title: newTitle.trim(), lang, story_text: newText.trim() },
+          ...prev,
+        ]);
+      }
+      setNewTitle("");
+      setNewText("");
+      setStars((s) => s + 3);
+    } catch {}
+    setSaving(false);
+  }
+
+  function speakText(text, speechCode) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = speechCode;
+    u.rate = 0.92;
+    u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  }
+
+  function playNote(n) {
+    setActiveNote(n.note);
+    setStars((s) => s + 1);
+    try {
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const ctx = audioCtxRef.current;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(n.freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.65);
+    } catch {}
+  }
 
   return (
-    <div style={{ minHeight: "100vh", background: "radial-gradient(circle at top, #fff9ec 0%, #f7ebd9 55%, #edd9be 100%)", color: "#2b2118", fontFamily: "Georgia, serif", padding: "24px 18px", boxSizing: "border-box" }}>
-      <div style={{ maxWidth: 980, margin: "0 auto" }}>
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 22 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 28 }}>🏮</span>
-            <strong style={{ fontSize: 20, color: "#9e2a2b" }}>{t.title}</strong>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {[["en", "EN"], ["ro", "RO"], ["ko", "KO"], ["tr", "TR"]].map(([code, label]) => (
-              <button key={code} onClick={() => setLang(code)} style={{ background: lang === code ? "#d62828" : "#fff8ee", color: lang === code ? "#fff" : "#5c4033", border: "1px solid #d4a373", borderRadius: 999, padding: "6px 14px", fontWeight: "bold", cursor: "pointer" }}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </header>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "radial-gradient(circle at top, #241942 0%, #120c24 55%, #090614 100%)",
+        color: "#fff7e6",
+        fontFamily: "'Segoe UI', system-ui, sans-serif",
+        padding: "18px 14px 48px",
+}}
+>
+<div style={{ maxWidth: 880, margin: "0 auto" }}>
+{/* Header */}
+<h1 style={{ margin: 0, fontSize: 26, color: "#ffd875", letterSpacing: 0.5 }}>
+🏮 Mina’s Lantern
+{t.subtitle}
+<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+<span
+style={{
+background: "rgba(255,216,117,0.18)",
+border: "1px solid #ffd875",
+borderRadius: 999,
+padding: "5px 12px",
+fontSize: 13,
+fontWeight: "bold",
+color: "#ffd875",
+}}
+>
+⭐ {stars} {t.stars}
 
-        {!activeRoom ? (
-          <main>
-            <section style={{ background: "#fffdf9", border: "2px solid #e6ccb2", borderRadius: 28, padding: "28px 24px", boxShadow: "0 14px 36px rgba(92, 64, 51, 0.10)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 28, alignItems: "center", marginBottom: 28 }}>
-              <div style={{ textAlign: "center" }}>
-                <div style={{ display: "inline-block", padding: 10, background: "linear-gradient(145deg, #ffd166, #f4a261)", borderRadius: 24, boxShadow: "0 10px 25px rgba(244, 162, 97, 0.35)" }}>
-                  <img src="/mina.png" alt="Mina's Lantern Cover" style={{ width: "100%", maxWidth: 320, borderRadius: 18, display: "block", objectFit: "cover" }} />
-                </div>
-              </div>
-              <div>
-                <span style={{ display: "inline-block", background: "#fff3cd", color: "#9e2a2b", border: "1px solid #f4a261", borderRadius: 999, padding: "6px 14px", fontSize: 13, fontWeight: "bold", marginBottom: 14 }}>
-                  {t.badge}
-                </span>
-                <h1 style={{ fontSize: 38, margin: "0 0 12px", color: "#7f1d1d", lineHeight: 1.15 }}>{t.title}</h1>
-                <p style={{ fontSize: 17, lineHeight: 1.65, color: "#4a3728", margin: "0 0 22px" }}>{t.subtitle}</p>
-                <button onClick={() => setActiveRoom(t.rooms[0])} style={{ background: "linear-gradient(135deg, #d62828, #f77f00)", color: "#fff", border: "none", borderRadius: 999, padding: "14px 28px", fontSize: 16, fontWeight: "bold", cursor: "pointer", boxShadow: "0 8px 20px rgba(214, 40, 40, 0.28)" }}>
-                  {t.enterBtn}
-                </button>
-              </div>
-            </section>
+{LANGS.map((l) => (
+<button
+key={l.code}
+onClick={() => setLang(l.code)}
+style={{
+background: lang === l.code ? "#ffd875" : "rgba(255,255,255,0.08)",
+color: lang === l.code ? "#1b1233" : "#fff7e6",
+border: "none",
+borderRadius: 999,
+padding: "6px 11px",
+fontSize: 12,
+fontWeight: "bold",
+cursor: "pointer",
+}}
+>
+{l.flag} {l.label}
 
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(215px, 1fr))", gap: 16 }}>
-              {t.rooms.map((room) => (
-                <div key={room.id} onClick={() => setActiveRoom(room)} style={{ background: room.color, border: `2px solid ${room.border}`, borderRadius: 22, padding: 20, cursor: "pointer", boxShadow: "0 6px 16px rgba(0,0,0,0.05)" }}>
-                  <div style={{ fontSize: 34, marginBottom: 8 }}>{room.icon}</div>
-                  <h3 style={{ margin: "0 0 6px", color: "#2b2118", fontSize: 19 }}>{room.title}</h3>
-                  <p style={{ margin: 0, fontSize: 14, color: "#4a3728", lineHeight: 1.5 }}>{room.desc}</p>
-                </div>
-              ))}
-            </section>
-          </main>
-        ) : (
-          <section style={{ background: "#fffdf9", border: `2px solid ${activeRoom.border}`, borderRadius: 26, padding: 28, boxShadow: "0 12px 30px rgba(92, 64, 51, 0.08)" }}>
-            <button onClick={() => setActiveRoom(null)} style={{ background: "#f7ebd9", color: "#5c4033", border: "1px solid #d4a373", borderRadius: 999, padding: "8px 16px", fontWeight: "bold", cursor: "pointer", marginBottom: 18 }}>
-              {t.backBtn}
-            </button>
-            <div style={{ fontSize: 44, marginBottom: 10 }}>{activeRoom.icon}</div>
-            <h2 style={{ margin: "0 0 10px", color: "#7f1d1d", fontSize: 28 }}>{activeRoom.title}</h2>
-            <p style={{ fontSize: 16, color: "#4a3728", marginBottom: 20 }}>{activeRoom.desc}</p>
-            <div style={{ background: activeRoom.color, borderRadius: 18, padding: 20, border: `1px dashed ${activeRoom.border}` }}>
-              🏮 Room ready — next session we fill <strong>{activeRoom.title}</strong> with interactive games, songs, dance prompts, and stories!
-            </div>
-          </section>
-        )}
+))}
 
-        <footer style={{ textAlign: "center", marginTop: 32, fontSize: 13, color: "#7f634d" }}>
-          {t.footer}
-        </footer>
-      </div>
-    </div>
-  );
+{/* Navigation */}
+<nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
+{[
+{ id: "home", label: t.home },
+{ id: "world", label: t.world },
+{ id: "piano", label: t.piano },
+{ id: "stage", label: t.stage },
+{ id: "stories", label: t.stories },
+].map((item) => (
+<button
+key={item.id}
+onClick={() => setRoom(item.id)}
+style={{
+background: room === item.id ? "linear-gradient(135deg, #ffd875, #ff9f43)" : "rgba(255,255,255,0.08)",
+color: room === item.id ? "#1b1233" : "#fff7e6",
+border: "1px solid rgba(255,216,117,0.25)",
+borderRadius: 16,
+padding: "10px 16px",
+fontSize: 14,
+fontWeight: "bold",
+cursor: "pointer",
+}}
+>
+{item.label}
+
+))}
+{/* HOME */}
+{room === "home" && (
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 16 }}>
+{[
+{
+id: "world",
+icon: "🌍",
+title: t.world,
+desc: "EN · RO · KO · TR words & friendly animals with voice",
+accent: "#48dbfb",
+},
+{
+id: "piano",
+icon: "🎹",
+title: t.piano,
+desc: "Rainbow 8-note musical piano & guided songs",
+accent: "#ff9ff3",
+},
+{
+id: "stage",
+icon: "🎭",
+title: t.stage,
+desc: "Ice Queen, Little Witch & Lantern Fairy pretend play",
+accent: "#feca57",
+},
+{
+id: "stories",
+icon: "📖",
+title: t.stories,
+desc: "Bedtime stories & fairy tales saved in the lantern",
+accent: "#1dd1a1",
+},
+].map((card) => (
+<div
+key={card.id}
+onClick={() => setRoom(card.id)}
+style={{
+background: "rgba(255,255,255,0.07)",
+border: 1px solid ${card.accent}55,
+borderRadius: 22,
+padding: 22,
+cursor: "pointer",
+transition: "transform 0.15s",
+}}
+>
+<div style={{ fontSize: 42, marginBottom: 10 }}>{card.icon}
+<h3 style={{ margin: "0 0 8px", color: card.accent, fontSize: 19 }}>{card.title}
+{card.desc}
+))}
+
+)}
+{/* WONDER WORLD */}
+{room === "world" && (
+{t.tapSpeak}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14 }}>
+{WONDER_CARDS.map((c, idx) => (
+<div
+key={idx}
+onClick={() => {
+setActiveCard(idx);
+setStars((s) => s + 1);
+const speechCode = LANGS.find((l) => l.code === lang)?.speech || "en-GB";
+speakText(c[lang], speechCode);
+}}
+style={{
+background: activeCard === idx ? "rgba(255,216,117,0.2)" : "rgba(255,255,255,0.07)",
+border: 2px solid ${c.color},
+borderRadius: 20,
+padding: 16,
+cursor: "pointer",
+textAlign: "center",
+}}
+>
+<div style={{ fontSize: 46 }}>{c.emoji}
+<div style={{ fontSize: 17, fontWeight: "bold", color: c.color, margin: "8px 0" }}>{c[lang]}
+<div style={{ fontSize: 12, color: "#d8c8f0", display: "grid", gap: 3 }}>
+🇬🇧 {c.en}
+🇷🇴 {c.ro}
+🇰🇷 {c.ko}
+🇹🇷 {c.tr}
+
+
+))}
+
+)}
+{/* PLAY & SING PIANO */}
+{room === "piano" && (
+{t.pianoHint}
+<div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+{SONGS.map((s, idx) => (
+<button
+key={idx}
+onClick={() => setSelectedSong(s)}
+style={{
+background: selectedSong.title === s.title ? "#ffd875" : "rgba(255,255,255,0.1)",
+color: selectedSong.title === s.title ? "#1b1233" : "#fff",
+border: "none",
+borderRadius: 12,
+padding: "6px 12px",
+fontWeight: "bold",
+cursor: "pointer",
+}}
+>
+{s.title}
+
+))}
+<div
+style={{
+background: "rgba(0,0,0,0.28)",
+borderRadius: 14,
+padding: "10px 14px",
+marginBottom: 18,
+fontSize: 14,
+color: "#ffeaa7",
+}}
+>
+🎵 {selectedSong.title}: {selectedSong.seq.join(" · ")}
+<div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 8 }}>
+{NOTES.map((n) => (
+<button
+key={n.note}
+onClick={() => playNote(n)}
+style={{
+height: 150,
+background: n.color,
+border: activeNote === n.note ? "4px solid #fff" : "none",
+borderRadius: "12px 12px 20px 20px",
+color: "#1b1233",
+fontWeight: "bold",
+fontSize: 15,
+cursor: "pointer",
+display: "flex",
+flexDirection: "column",
+justifyContent: "flex-end",
+alignItems: "center",
+paddingBottom: 14,
+boxShadow: "0 6px 14px rgba(0,0,0,0.35)",
+}}
+>
+{n.note}
+
+))}
+
+)}
+{/* LITTLE STAGE */}
+{room === "stage" && (
+{t.stageHint}
+<div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
+{ROLES.map((r, idx) => (
+<button
+key={idx}
+onClick={() => {
+setActiveRole(r);
+setStars((s) => s + 2);
+const speechCode = LANGS.find((l) => l.code === lang)?.speech || "en-GB";
+speakText(r.line[lang], speechCode);
+}}
+style={{
+background: "rgba(255,255,255,0.1)",
+color: "#fff",
+border: "1px solid #ffd875",
+borderRadius: 16,
+padding: "10px 16px",
+fontSize: 15,
+fontWeight: "bold",
+cursor: "pointer",
+}}
+>
+{r.icon} {r.title[lang]}
+
+))}
+<div
+style={{
+background: activeRole.bg,
+borderRadius: 24,
+padding: 28,
+textAlign: "center",
+border: "2px solid rgba(255,255,255,0.35)",
+}}
+>
+<div style={{ fontSize: 64, marginBottom: 10 }}>{activeRole.icon}
+<h2 style={{ margin: "0 0 10px", fontSize: 24 }}>{activeRole.title[lang]}
+{activeRole.line[lang]}
+)}
+{/* STORYBOOKS (SUPABASE) */}
+{room === "stories" && (
+<form
+onSubmit={handleSaveStory}
+style={{
+background: "rgba(255,255,255,0.07)",
+borderRadius: 20,
+padding: 18,
+border: "1px solid rgba(255,216,117,0.3)",
+display: "grid",
+gap: 10,
+}}
+>
+<input
+value={newTitle}
+onChange={(e) => setNewTitle(e.target.value)}
+placeholder={t.storyTitle}
+style={{
+padding: "10px 14px",
+borderRadius: 12,
+border: "1px solid rgba(255,255,255,0.2)",
+background: "rgba(0,0,0,0.3)",
+color: "#fff",
+fontSize: 14,
+}}
+/>
+<textarea
+rows={3}
+value={newText}
+onChange={(e) => setNewText(e.target.value)}
+placeholder={t.storyBody}
+style={{
+padding: "10px 14px",
+borderRadius: 12,
+border: "1px solid rgba(255,255,255,0.2)",
+background: "rgba(0,0,0,0.3)",
+color: "#fff",
+fontSize: 14,
+}}
+/>
+<button
+type="submit"
+disabled={saving}
+style={{
+background: "linear-gradient(135deg, #ffd875, #ff9f43)",
+color: "#1b1233",
+border: "none",
+borderRadius: 14,
+padding: "10px 18px",
+fontWeight: "bold",
+fontSize: 14,
+cursor: "pointer",
+justifySelf: "start",
+}}
+>
+{saving ? "..." : t.saveStory}
+
+<h3 style={{ color: "#ffd875", marginBottom: 12 }}>{t.savedStories}
+<div style={{ display: "grid", gap: 12 }}>
+{stories.map((st, idx) => (
+<div
+key={st.id || idx}
+style={{
+background: "rgba(255,255,255,0.06)",
+border: "1px solid rgba(255,216,117,0.2)",
+borderRadius: 18,
+padding: 16,
+}}
+>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+<strong style={{ color: "#ffd875", fontSize: 16 }}>📖 {st.title}
+<button
+onClick={() => {
+const speechCode = LANGS.find((l) => l.code === (st.lang || lang))?.speech || "en-GB";
+speakText(st.story_text, speechCode);
+}}
+style={{
+background: "rgba(255,255,255,0.12)",
+color: "#fff",
+border: "none",
+borderRadius: 10,
+padding: "4px 10px",
+fontSize: 12,
+cursor: "pointer",
+}}
+>
+🔊 Listen
+
+{st.story_text}
+))}
+
+
+)}
+
+
+);
+  }
 }
