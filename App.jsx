@@ -712,6 +712,6 @@ h("p", { style: { margin: 0, fontSize: 14, lineHeight: 1.5, color: "#efe6ff" } }
 )
 )
 )
-);
+));
 }
 
