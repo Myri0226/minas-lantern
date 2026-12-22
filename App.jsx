@@ -264,13 +264,13 @@ export default function App() {
         minHeight: "100vh",
         background: "radial-gradient(circle at top, #241942 0%, #120c24 55%, #090614 100%)",
         color: "#fff7e6",
-        fontFamily: "'Segoe UI', system-ui, sans-serif",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+
 padding: "18px 14px 48px",
 }}
 >
 <div style={{ maxWidth: 880, margin: "0 auto" }}>
-<h1 style={{ margin: 0, fontSize: 26, color: "#ffd875", letterSpacing: 0.5 }}>
-🏮 Mina’s Lantern
+<h1 style={{ margin: 0, fontSize: 26, color: "#ffd875" }}>🏮 Mina’s Lantern
 {t.subtitle}
 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
 <span
@@ -331,36 +331,21 @@ cursor: "pointer",
 
 ))}
 {room === "home" && (
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 16 }}>
+
+<div style={{ textAlign: "center", marginBottom: 18 }}>
+<img
+src="/mina.png"
+alt="Mina's Lantern"
+onError={(e) => { e.currentTarget.style.display = "none"; }}
+style={{ maxWidth: 260, width: "100%", borderRadius: 24, border: "2px solid rgba(255,216,117,0.4)" }}
+/>
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
 {[
-{
-id: "world",
-icon: "🌍",
-title: t.world,
-desc: "EN · RO · KO · TR words & friendly animals with voice",
-accent: "#48dbfb",
-},
-{
-id: "piano",
-icon: "🎹",
-title: t.piano,
-desc: "Rainbow 8-note musical piano & guided songs",
-accent: "#ff9ff3",
-},
-{
-id: "stage",
-icon: "🎭",
-title: t.stage,
-desc: "Ice Queen, Little Witch & Lantern Fairy pretend play",
-accent: "#feca57",
-},
-{
-id: "stories",
-icon: "📖",
-title: t.stories,
-desc: "Bedtime stories & fairy tales saved in the lantern",
-accent: "#1dd1a1",
-},
+{ id: "world", icon: "🌍", title: t.world, desc: "EN · RO · KO · TR words & animals with voice", accent: "#48dbfb" },
+{ id: "piano", icon: "🎹", title: t.piano, desc: "Rainbow 8-note musical piano & guided songs", accent: "#ff9ff3" },
+{ id: "stage", icon: "🎭", title: t.stage, desc: "Ice Queen, Little Witch & Lantern Fairy play", accent: "#feca57" },
+{ id: "stories", icon: "📖", title: t.stories, desc: "Bedtime stories & fairy tales in the lantern", accent: "#1dd1a1" },
 ].map((card) => (
 <div
 key={card.id}
@@ -369,14 +354,15 @@ style={{
 background: "rgba(255,255,255,0.07)",
 border: "1px solid " + card.accent + "55",
 borderRadius: 22,
-padding: 22,
+padding: 20,
 cursor: "pointer",
 }}
 >
-<div style={{ fontSize: 42, marginBottom: 10 }}>{card.icon}
-<h3 style={{ margin: "0 0 8px", color: card.accent, fontSize: 19 }}>{card.title}
+<div style={{ fontSize: 40, marginBottom: 8 }}>{card.icon}
+<h3 style={{ margin: "0 0 6px", color: card.accent, fontSize: 18 }}>{card.title}
 {card.desc}
 ))}
+
 
 )}
 {room === "world" && (
@@ -400,7 +386,7 @@ cursor: "pointer",
 textAlign: "center",
 }}
 >
-<div style={{ fontSize: 46 }}>{c.emoji}
+<div style={{ fontSize: 44 }}>{c.emoji}
 <div style={{ fontSize: 17, fontWeight: "bold", color: c.color, margin: "8px 0" }}>{c[lang]}
 <div style={{ fontSize: 12, color: "#d8c8f0", display: "grid", gap: 3 }}>
 🇬🇧 {c.en}
@@ -432,17 +418,10 @@ cursor: "pointer",
 {s.title}
 
 ))}
-<div
-style={{
-background: "rgba(0,0,0,0.28)",
-borderRadius: 14,
-padding: "10px 14px",
-marginBottom: 18,
-fontSize: 14,
-color: "#ffeaa7",
-}}
->
-🎵 {selectedSong.title}: {selectedSong.seq.join(" · ")}
+
+<div style={{ background: "rgba(0,0,0,0.28)", borderRadius: 14, padding: "10px 14px", marginBottom: 18, fontSize: 14, color: "#ffeaa7" }}>
+{selectedSong.title}: {selectedSong.seq.join(" · ")}
+
 <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 8 }}>
 {NOTES.map((n) => (
 <button
@@ -462,7 +441,6 @@ flexDirection: "column",
 justifyContent: "flex-end",
 alignItems: "center",
 paddingBottom: 14,
-boxShadow: "0 6px 14px rgba(0,0,0,0.35)",
 }}
 >
 {n.note}
@@ -496,15 +474,8 @@ cursor: "pointer",
 {r.icon} {r.title[lang]}
 
 ))}
-<div
-style={{
-background: activeRole.bg,
-borderRadius: 24,
-padding: 28,
-textAlign: "center",
-border: "2px solid rgba(255,255,255,0.35)",
-}}
->
+
+<div style={{ background: activeRole.bg, borderRadius: 24, padding: 28, textAlign: "center", border: "2px solid rgba(255,255,255,0.35)" }}>
 <div style={{ fontSize: 64, marginBottom: 10 }}>{activeRole.icon}
 <h2 style={{ margin: "0 0 10px", fontSize: 24 }}>{activeRole.title[lang]}
 {activeRole.line[lang]}
@@ -526,58 +497,26 @@ marginBottom: 20,
 value={newTitle}
 onChange={(e) => setNewTitle(e.target.value)}
 placeholder={t.storyTitle}
-style={{
-padding: "10px 14px",
-borderRadius: 12,
-border: "1px solid rgba(255,255,255,0.2)",
-background: "rgba(0,0,0,0.3)",
-color: "#fff",
-fontSize: 14,
-}}
+style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(0,0,0,0.3)", color: "#fff", fontSize: 14 }}
 />
 <textarea
 rows={3}
 value={newText}
 onChange={(e) => setNewText(e.target.value)}
 placeholder={t.storyBody}
-style={{
-padding: "10px 14px",
-borderRadius: 12,
-border: "1px solid rgba(255,255,255,0.2)",
-background: "rgba(0,0,0,0.3)",
-color: "#fff",
-fontSize: 14,
-}}
+style={{ padding: "10px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(0,0,0,0.3)", color: "#fff", fontSize: 14 }}
 />
 <button
 type="submit"
 disabled={saving}
-style={{
-background: "linear-gradient(135deg, #ffd875, #ff9f43)",
-color: "#1b1233",
-border: "none",
-borderRadius: 14,
-padding: "10px 18px",
-fontWeight: "bold",
-fontSize: 14,
-cursor: "pointer",
-justifySelf: "start",
-}}
+style={{ background: "linear-gradient(135deg, #ffd875, #ff9f43)", color: "#1b1233", border: "none", borderRadius: 14, padding: "10px 18px", fontWeight: "bold", fontSize: 14, cursor: "pointer", justifySelf: "start" }}
 >
 {saving ? "..." : t.saveStory}
 
 <h3 style={{ color: "#ffd875", marginBottom: 12 }}>{t.savedStories}
 <div style={{ display: "grid", gap: 12 }}>
 {stories.map((st, idx) => (
-<div
-key={st.id || idx}
-style={{
-background: "rgba(255,255,255,0.06)",
-border: "1px solid rgba(255,216,117,0.2)",
-borderRadius: 18,
-padding: 16,
-}}
->
+<div key={st.id || idx} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,216,117,0.2)", borderRadius: 18, padding: 16 }}>
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
 <strong style={{ color: "#ffd875", fontSize: 16 }}>📖 {st.title}
 <button
@@ -585,15 +524,7 @@ onClick={() => {
 const speechCode = LANGS.find((l) => l.code === (st.lang || lang))?.speech || "en-GB";
 speakText(st.story_text, speechCode);
 }}
-style={{
-background: "rgba(255,255,255,0.12)",
-color: "#fff",
-border: "none",
-borderRadius: 10,
-padding: "4px 10px",
-fontSize: 12,
-cursor: "pointer",
-}}
+style={{ background: "rgba(255,255,255,0.12)", color: "#fff", border: "none", borderRadius: 10, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}
 >
 🔊 Listen
 
@@ -602,7 +533,6 @@ cursor: "pointer",
 
 )}
 
-
 );
-  }
 }
+  
