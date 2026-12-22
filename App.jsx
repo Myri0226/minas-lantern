@@ -5,7 +5,7 @@ const SUPABASE_KEY = "sb_publishable_4vKhrEabQgAuINc3V5_L7w_hNtYDBj4";
 
 const headers = {
   apikey: SUPABASE_KEY,
-  Authorization: `Bearer ${SUPABASE_KEY}`,
+  Authorization: "Bearer " + SUPABASE_KEY,
   "Content-Type": "application/json",
   Prefer: "return=representation",
 };
@@ -170,8 +170,8 @@ export default function App() {
   const [stars, setStars] = useState(5);
   const [activeCard, setActiveCard] = useState(null);
   const [activeNote, setActiveNote] = useState("");
-  const [selectedSong, setSelectedSong] = useState(SONGS);
-  const [activeRole, setActiveRole] = useState(ROLES);
+  const [selectedSong, setSelectedSong] = useState(SONGS[0]);
+  const [activeRole, setActiveRole] = useState(ROLES[0]);
   const [stories, setStories] = useState(DEFAULT_STORIES);
   const [newTitle, setNewTitle] = useState("");
   const [newText, setNewText] = useState("");
@@ -187,7 +187,7 @@ export default function App() {
   async function loadStories() {
     try {
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/lantern_stories?select=*&order=created_at.desc&limit=30`,
+        SUPABASE_URL + "/rest/v1/lantern_stories?select=*&order=created_at.desc&limit=30",
         { headers }
       );
       const data = await res.json();
@@ -202,7 +202,7 @@ export default function App() {
     if (!newTitle.trim() || !newText.trim()) return;
     setSaving(true);
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/lantern_stories`, {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/lantern_stories", {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -212,8 +212,8 @@ export default function App() {
         }),
       });
       const saved = await res.json();
-      if (Array.isArray(saved) && saved) {
-        setStories((prev) => [saved, ...prev]);
+      if (Array.isArray(saved) && saved[0]) {
+        setStories((prev) => [saved[0], ...prev]);
       } else {
         setStories((prev) => [
           { id: Date.now(), title: newTitle.trim(), lang, story_text: newText.trim() },
@@ -265,11 +265,10 @@ export default function App() {
         background: "radial-gradient(circle at top, #241942 0%, #120c24 55%, #090614 100%)",
         color: "#fff7e6",
         fontFamily: "'Segoe UI', system-ui, sans-serif",
-        padding: "18px 14px 48px",
+padding: "18px 14px 48px",
 }}
 >
 <div style={{ maxWidth: 880, margin: "0 auto" }}>
-{/* Header */}
 <h1 style={{ margin: 0, fontSize: 26, color: "#ffd875", letterSpacing: 0.5 }}>
 🏮 Mina’s Lantern
 {t.subtitle}
@@ -306,7 +305,6 @@ cursor: "pointer",
 
 ))}
 
-{/* Navigation */}
 <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
 {[
 { id: "home", label: t.home },
@@ -332,7 +330,6 @@ cursor: "pointer",
 {item.label}
 
 ))}
-{/* HOME */}
 {room === "home" && (
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 16 }}>
 {[
@@ -370,11 +367,10 @@ key={card.id}
 onClick={() => setRoom(card.id)}
 style={{
 background: "rgba(255,255,255,0.07)",
-border: 1px solid ${card.accent}55,
+border: "1px solid " + card.accent + "55",
 borderRadius: 22,
 padding: 22,
 cursor: "pointer",
-transition: "transform 0.15s",
 }}
 >
 <div style={{ fontSize: 42, marginBottom: 10 }}>{card.icon}
@@ -383,7 +379,6 @@ transition: "transform 0.15s",
 ))}
 
 )}
-{/* WONDER WORLD */}
 {room === "world" && (
 {t.tapSpeak}
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14 }}>
@@ -398,7 +393,7 @@ speakText(c[lang], speechCode);
 }}
 style={{
 background: activeCard === idx ? "rgba(255,216,117,0.2)" : "rgba(255,255,255,0.07)",
-border: 2px solid ${c.color},
+border: "2px solid " + c.color,
 borderRadius: 20,
 padding: 16,
 cursor: "pointer",
@@ -417,7 +412,6 @@ textAlign: "center",
 ))}
 
 )}
-{/* PLAY & SING PIANO */}
 {room === "piano" && (
 {t.pianoHint}
 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
@@ -476,7 +470,6 @@ boxShadow: "0 6px 14px rgba(0,0,0,0.35)",
 ))}
 
 )}
-{/* LITTLE STAGE */}
 {room === "stage" && (
 {t.stageHint}
 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
@@ -516,7 +509,6 @@ border: "2px solid rgba(255,255,255,0.35)",
 <h2 style={{ margin: "0 0 10px", fontSize: 24 }}>{activeRole.title[lang]}
 {activeRole.line[lang]}
 )}
-{/* STORYBOOKS (SUPABASE) */}
 {room === "stories" && (
 <form
 onSubmit={handleSaveStory}
@@ -527,6 +519,7 @@ padding: 18,
 border: "1px solid rgba(255,216,117,0.3)",
 display: "grid",
 gap: 10,
+marginBottom: 20,
 }}
 >
 <input
@@ -585,7 +578,7 @@ borderRadius: 18,
 padding: 16,
 }}
 >
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
 <strong style={{ color: "#ffd875", fontSize: 16 }}>📖 {st.title}
 <button
 onClick={() => {
@@ -606,7 +599,6 @@ cursor: "pointer",
 
 {st.story_text}
 ))}
-
 
 )}
 
