@@ -282,7 +282,7 @@ export default function App() {
 
    const voiceAudioRef = useRef(null);
 
-  async function speakText(text, speechCode) {
+   async function speakText(text, speechCode) {
     try {
       if (voiceAudioRef.current) {
         voiceAudioRef.current.pause();
@@ -290,17 +290,16 @@ export default function App() {
       }
       const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
         method: "POST",
-              headers: {
+        headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
         },
-
         body: JSON.stringify({ text }),
       });
-      const data = await res.json();
-      if (data && data.audioBase64) {
-        const audio = new Audio("data:audio/mpeg;base64," + data.audioBase64);
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
         voiceAudioRef.current = audio;
         audio.play();
         return;
