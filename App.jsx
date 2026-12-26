@@ -282,24 +282,23 @@ export default function App() {
 
    const voiceAudioRef = useRef(null);
 
-   async function speakText(text, speechCode) {
+     async function speakText(text, speechCode) {
+    if (!text) return;
     try {
       if (voiceAudioRef.current) {
         voiceAudioRef.current.pause();
         voiceAudioRef.current = null;
       }
-            const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
+      const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
-        },
-        body: JSON.stringify({ text }),
+        headers,
+        body: JSON.stringify({ text: text.slice(0, 700) }),
       });
-
-      if (res.ok) {
-        const blob = await res.blob();
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const isMp3 = bytes.length > 100 && ((bytes[0] === 73 && bytes[1] === 68 && bytes[2] === 51) || bytes[0] === 255);
+      if (res.ok && isMp3) {
+        const blob = new Blob([buf], { type: "audio/mpeg" });
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         voiceAudioRef.current = audio;
@@ -315,7 +314,6 @@ export default function App() {
     u.pitch = 1.1;
     window.speechSynthesis.speak(u);
   }
-
 
   function playNote(n) {
     setActiveNote(n.note);
