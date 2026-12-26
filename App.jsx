@@ -86,7 +86,7 @@ const UI = {
     storyBody: "Fener için kısa bir uyku masalı yaz...",
     saveStory: "✨ Masalı Fenere Kaydet",
     savedStories: "Fenerin İçinde Parlayan Masallar",
-    • logoped: "🗣️ Ses Oyunları",
+     logoped: "🗣️ Ses Oyunları",
 
   },
 };
