@@ -289,11 +289,16 @@ export default function App() {
         voiceAudioRef.current.pause();
         voiceAudioRef.current = null;
       }
-      const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
+           const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
         method: "POST",
-        headers,
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+        },
         body: JSON.stringify({ text: text.slice(0, 700) }),
       });
+
       const buf = await res.arrayBuffer();
       const bytes = new Uint8Array(buf);
       const isMp3 = bytes.length > 100 && ((bytes[0] === 73 && bytes[1] === 68 && bytes[2] === 51) || bytes[0] === 255);
