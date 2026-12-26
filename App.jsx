@@ -290,7 +290,12 @@ export default function App() {
       }
       const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+              headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+        },
+
         body: JSON.stringify({ text }),
       });
       const data = await res.json();
