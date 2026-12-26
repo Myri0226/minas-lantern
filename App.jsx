@@ -35,6 +35,7 @@ const UI = {
     storyBody: "Write a short bedtime story or fairy tale for the lantern...",
     saveStory: "✨ Save Story to Lantern",
     savedStories: "Stories Glowing Inside the Lantern",
+    logoped: "🗣️ Sound Games",
   },
   ro: {
     subtitle: "O lume magică cu felinar, povești, cântece și minuni",
@@ -51,6 +52,7 @@ const UI = {
     storyBody: "Scrie o mică poveste de seară pentru felinar...",
     saveStory: "✨ Salvează Povestea în Felinar",
     savedStories: "Povești care Luminează în Felinar",
+    logoped: "🗣️ Jocul cu Sunete",
   },
   ko: {
     subtitle: "이야기와 노래, 마법이 빛나는 등불의 세계",
@@ -67,6 +69,7 @@ const UI = {
     storyBody: "등불 속에 담을 따뜻한 이야기를 적어보세요...",
     saveStory: "✨ 등불에 이야기 저장",
     savedStories: "등불 속에서 빛나는 이야기들",
+    logoped: "🗣️ 소리 놀이",
   },
   tr: {
     subtitle: "Hikayeler, şarkılar ve mucizelerle dolu büyülü fener dünyası",
@@ -83,6 +86,8 @@ const UI = {
     storyBody: "Fener için kısa bir uyku masalı yaz...",
     saveStory: "✨ Masalı Fenere Kaydet",
     savedStories: "Fenerin İçinde Parlayan Masallar",
+    • logoped: "🗣️ Ses Oyunları",
+
   },
 };
 
@@ -165,6 +170,52 @@ const DEFAULT_STORIES = [
       "A fost odată un mic felinar auriu care aduna râsete de copii și cântece de seară. De fiecare dată când cineva aprindea o stea în el, camera se umplea de lumină caldă și povești fără sfârșit.",
   },
 ];
+const LOGOPED_GAMES = [
+  {
+    icon: "🚀",
+    sound: "R · Brrr-rrr",
+    title: { en: "Rocket Engine", ro: "Motorul Rachetei", ko: "로켓 엔진", tr: "Roket Motoru" },
+    prompt: {
+      en: "Start the rocket engine: Brrr-rrr-rrr! Now say: Red Rocket!",
+      ro: "Pornește motorul rachetei: Brrr-rrr-rrr! Acum spune: Racheta Roșie!",
+      ko: "로켓 엔진을 켜요: 부르르르! 이제 따라해 봐요: 빨간 로켓!",
+      tr: "Roket motorunu çalıştır: Brrr-rrr-rrr! Şimdi söyle: Kırmızı Roket!",
+    },
+  },
+  {
+    icon: "🦁",
+    sound: "R · Rrrr",
+    title: { en: "Little Lion Cub", ro: "Puiul de Leu", ko: "아기 사자", tr: "Küçük Aslan" },
+    prompt: {
+      en: "Roar softly like a happy lion cub: Rrrr-raaa! Bear, Star, Rainbow!",
+      ro: "Mârâie blând ca un pui de leu vesel: Rrrr-raaa! Urs, Soare, Curcubeu!",
+      ko: "아기 사자처럼 으르렁: 어흥-르르르! 별, 무지개!",
+      tr: "Mutlu bir aslan yavrusu gibi kükre: Rrrr-raaa! Yıldız, Gökkuşağı!",
+    },
+  },
+  {
+    icon: "🦀",
+    sound: "R vs L",
+    title: { en: "Crab & Lake", ro: "Racul și Lacul", ko: "게와 호수", tr: "Yengeç ve Göl" },
+    prompt: {
+      en: "Listen carefully to R and L: Red Crab by the Blue Lake! Run and Laugh!",
+      ro: "Ascultă atent pe R și L: Racul Roșu stă lângă Lacul Limpede! Râde și Aleargă!",
+      ko: "R과 L 소리를 들어봐요: 파란 호수 옆 빨간 게!",
+      tr: "R ve L seslerini dinle: Mavi Gölün yanındaki Kırmızı Yengeç!",
+    },
+  },
+  {
+    icon: "🐍",
+    sound: "S · Z · Ș · J",
+    title: { en: "Forest Friends", ro: "Prietenii Pădurii", ko: "숲속 친구들", tr: "Orman Dostları" },
+    prompt: {
+      en: "Snake says Sss, Bee says Zzz, Wind says Shhh! Sun, Zebra, Shine!",
+      ro: "Șarpele face Sss, Albina face Zzz, Vântul face Șșș! Soare, Zebră, Șoricel!",
+      ko: "뱀은 스스스, 꿀벌은 즈즈즈, 바람은 쉬이이!",
+      tr: "Yılan Sss der, Arı Zzz der, Rüzgar Şşş der!",
+    },
+  },
+];
 
 export default function App() {
   const [lang, setLang] = useState("en");
@@ -229,7 +280,27 @@ export default function App() {
     setSaving(false);
   }
 
-  function speakText(text, speechCode) {
+   const voiceAudioRef = useRef(null);
+
+  async function speakText(text, speechCode) {
+    try {
+      if (voiceAudioRef.current) {
+        voiceAudioRef.current.pause();
+        voiceAudioRef.current = null;
+      }
+      const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (data && data.audioBase64) {
+        const audio = new Audio("data:audio/mpeg;base64," + data.audioBase64);
+        voiceAudioRef.current = audio;
+        audio.play();
+        return;
+      }
+    } catch {}
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -238,6 +309,7 @@ export default function App() {
     u.pitch = 1.1;
     window.speechSynthesis.speak(u);
   }
+
 
   function playNote(n) {
     setActiveNote(n.note);
