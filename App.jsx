@@ -288,14 +288,16 @@ export default function App() {
         voiceAudioRef.current.pause();
         voiceAudioRef.current = null;
       }
-      const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
+            const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
         },
         body: JSON.stringify({ text }),
       });
+
       if (res.ok) {
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
