@@ -284,14 +284,16 @@ export default function App() {
   async function speakText(text, speechCode) {
     if (!text) return;
     try {
-      const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
+           const res = await fetch(SUPABASE_URL + "/functions/v1/lantern-voice", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
         },
         body: JSON.stringify({ text: text.slice(0, 700) }),
       });
+
       if (!res.ok) {
         const err = await res.text();
         alert("Supabase error (" + res.status + "): " + err);
