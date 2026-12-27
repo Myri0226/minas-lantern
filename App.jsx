@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 
 const h = React.createElement;
 
-const SUPABASE_URL = "https://supabase.co";
+const SB_REF = "cghiqvvypcvkwpihdqza";
+const SUPABASE_URL = "https://" + SB_REF + ".supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_4vKhrEabQgAuINc3V5_L7w_hNtYDBj4";
 
 const headers = {
