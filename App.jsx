@@ -338,6 +338,8 @@ export default function App() {
     { id: "piano", label: t.piano },
     { id: "stage", label: t.stage },
     { id: "stories", label: t.stories },
+    { id: "logoped", label: t.logoped },
+
   ];
 
 const homeCards = [
@@ -345,6 +347,8 @@ const homeCards = [
 { id: "piano", icon: "🎹", title: t.piano, desc: "Rainbow 8-note musical piano & guided songs", accent: "#ff9ff3" },
 { id: "stage", icon: "🎭", title: t.stage, desc: "Ice Queen, Little Witch & Lantern Fairy play", accent: "#feca57" },
 { id: "stories", icon: "📖", title: t.stories, desc: "Bedtime stories & fairy tales in the lantern", accent: "#1dd1a1" },
+{ id: "logoped", icon: "🗣️", title: t.logoped, desc: "Playful R vs L & sound games with voice", accent: "#ff6b81" },
+
 ];
 return h(
 "div",
@@ -783,7 +787,60 @@ h("p", { style: { margin: 0, fontSize: 14, lineHeight: 1.5, color: "#efe6ff" } }
 
 )
 )
-)
-)));
+),
+        room === "logoped" &&
+        h(
+          "div",
+          {
+            style: {
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 14,
+            },
+          },
+          ...LOGOPED_GAMES.map((g, idx) =>
+            h(
+              "div",
+              {
+                key: idx,
+                onClick: () => {
+                  setStars((s) => s + 2);
+                  const speechCode = LANGS.find((l) => l.code === lang)?.speech || "en-GB";
+                  speakText(g.prompt[lang], speechCode);
+                },
+                style: {
+                  background: "rgba(255,255,255,0.08)",
+                  border: "2px solid #ff6b81",
+                  borderRadius: 20,
+                  padding: 18,
+                  cursor: "pointer",
+                  textAlign: "center",
+                },
+              },
+              h("div", { style: { fontSize: 44 } }, g.icon),
+              h(
+                "div",
+                {
+                  style: {
+                    display: "inline-block",
+                    background: "rgba(255,107,129,0.2)",
+                    color: "#ff9ff3",
+                    borderRadius: 999,
+                    padding: "3px 10px",
+                    fontSize: 12,
+                    fontWeight: "bold",
+                    margin: "6px 0",
+                  },
+                },
+                g.sound
+              ),
+              h("h3", { style: { margin: "6px 0", color: "#ffd875", fontSize: 18 } }, g.title[lang]),
+              h("p", { style: { margin: 0, fontSize: 13, color: "#efe6ff", lineHeight: 1.5 } }, g.prompt[lang])
+                        )
+          )
+        )
+    )
+  );
 }
+
 
